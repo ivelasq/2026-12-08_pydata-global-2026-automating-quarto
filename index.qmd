@@ -1,0 +1,1040 @@
+---
+title: "Automating Python data science reports with Quarto"
+subtitle: "Isabella Velásquez | PyData Global 2026"
+pagetitle: "Automating Python data science reports with Quarto"
+format:
+  revealjs:
+    include-after-body:
+      - "tabset.html"
+    theme: [default, styles.scss]
+    filters:
+      - reveal-auto-agenda
+      - fontawesome
+    auto-agenda:
+      bullets: numbered
+      heading: "Automating Python data science reports with Quarto"
+    transition: fade
+    background-transition: fade
+    highlight-style: pygments
+    title-slide-attributes:
+      data-background-color: "white"
+      data-background-image: "images/example-report.png"
+      data-background-size: "100px"
+      data-background-repeat: "repeat"
+      data-background-opacity: "0.2"
+    footer: "ivelasq-pydata-global-26.share.connect.posit.cloud"
+    logo: "images/posit-logo.png"
+---
+
+## Introduction
+
+<center>
+
+![](images/headshot.jpg){style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;" width=20% }
+
+[{{< fa brands github >}} \@ivelasq](https://github.com/ivelasq)
+
+[{{< fa brands twitter >}} \@ivelasq3](https://twitter.com/ivelasq3)
+
+[{{< fa brands mastodon >}} \@ivelasq3](https://fosstodon.org/@ivelasq3)
+
+[{{< fa link >}} ivelasq.rbind.io](https://ivelasq.rbind.io)
+
+</center>
+
+# Overview
+
+## The challenge
+
+We will be using data from [TidyTuesday](https://github.com/rfordatascience/tidytuesday) on polling places in the United States.
+
+![](images/data.png){style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;" width=50% }
+
+::: footer
+Geocoded by [@thedivtagguy](https://github.com/thedivtagguy/tidytuesday/tree/master/2024/week-03-polling-places/analysis)
+:::
+
+::: notes
+The dataset contains information on the election day(s) in the state, polling locations and their addresses, and various other data points. We won't be covering data cleaning in this session. These data are cleaned into tidy format, with rows for each polling location. Today, we'll create reports for polling locations in different states in the U.S. We will touch briefly on PDF report generation, iteration, and styling, but will focus mostly on the set up and execution of HTML reports.
+:::
+
+## The challenge
+
+![](images/states.png)
+
+## The challenge
+
+![](images/counties.png)
+
+## The challenge
+
+![](images/polling-info.png)
+
+## The challenge
+
+![](images/geo-info.png)
+
+## The challenge
+
+![](images/labeled-report.png){fig-align="center"}
+
+## {background-image="images/example-report.png" background-size="100px" background-repeat="repeat"}
+
+## The challenge
+
+How to do this without...
+
+* Copy and pasting?
+* Manually editing changes?
+* Giving up?
+
+. . .
+
+![](https://media.tenor.com/lJ8UqR3kA7oAAAAj/mushroom-scream.gif){fig-align="center"}
+
+## The solution {background-image="images/quarto.jpg"}
+
+# What is Quarto? {.r-stretch}
+
+## What is Quarto? {auto-animate="true"}
+
+Quarto is an open-source scientific and technical publishing system [that allows you to combine text, images, code, plots, and tables in a fully-reproducible document.]{.fragment style="color: #297075;"} [Quarto has support for multiple languages including R, Python, Julia, and Observable.]{.fragment style="color: #57733D;"} [It also works for a range of output formats such as PDFs, HTML documents, websites, presentations.]{.fragment style="color: #D44000;"}
+
+::: footer
+Definition by [Nicola Rennie](https://nrennie.rbind.io/)
+:::
+
+::: notes
+Quarto is an open-source scientific and technical publishing system built on Pandoc. Let's break this down: Open-source: Posit believes that it's better for everyone if the tools used for research and science are free and open. Free software means more reproducibility, widespread sharing of knowledge and techniques, and elimination of cost barriers. You can also see the source code and contribute, too. Scientific and technical: Scientific and technical means that Quarto has specific things for journal articles or scientific papers, like support for code execution, citations, footnotes, scientific markdown, equations, citations, crossrefs, so many things. We'll be showing some of these later on. Publishing system: Quarto is a tool for writing dynamic documents that combine code, output, and text. It can embed output from Python, R, Julia, and Observable. Quarto can be rendered to create high-quality articles, reports, presentations, websites, blogs, and books in HTML, PDF, MS Word, ePub, and more formats. Pandoc is the tool working behind the scenes to change Quarto documents to their finalized format. Quarto documents are authored with markdown, which is a plain text format. But Pandoc markdown is very rich and lets you control your document in very specific ways.
+:::
+
+## How does Quarto work?
+
+![](images/horst-qmd-render-schema.png){fig-align="center"}
+
+::: footer
+Artwork from “Hello, Quarto” keynote by Julia Lowndes and Mine Çetinkaya-Rundel, presented at RStudio::Conf(2022). Illustrated by Allison Horst.
+:::
+
+## What can you build with Quarto? {.smaller}
+
+::: panel-tabset
+### Websites
+
+[![Vote Idaho by Andrew Heiss (Department of Public Management and Policy, Georgia State University) and the Idaho Secretary of State](images/website.png){height="400" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://results.voteidaho.gov)
+
+### Books
+
+[![Visualization for Social Data Science by Roger Beecham](images/book.png){height="400" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://vis4sds.github.io/vis4sds/)
+
+### Blogs
+
+[![https://jollydata.blog/](images/blog.png){height="400" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://jollydata.blog/)
+
+### Presentations
+
+[![Duplicating Quarto elements with code templates to reduce copy and paste errors by USGS](images/presentation.png){height="400" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://waterdata.usgs.gov/blog/quarto-template-demo/)
+
+### Journals
+
+[![Navigating Hostility: The Effect of Nonprofit Transparency and Accountability on Donor Preferences in the Face of Shrinking Civic Space by Suparna Chaudhry (Lewis & Clark College, International Justice Lab at College of William & Mary) et al.](images/journal.png){height="400"style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://stats.andrewheiss.com/silent-skywalk/manuscript/output/manuscript.html)
+
+### Dashboards
+
+[![Dashboard by Mine Çentikaya-Rundel](images/dashboard.png){height="400" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}](https://quarto.org/docs/dashboards/)
+
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+:::: {.fragment .tabswitch}
+:::
+
+## Why Quarto?
+
+::: incremental
+
+- **Reproducibility**: Document your process and make it easy to reproduce and replicate your work
+- **Automation**: Update your report and/or code output
+- **Flexibility**: Add multiple data sources, create figures, tables, diagrams, etc.
+- **Single-source publishing**: Ability to create HTML, PDF, Word versions from a single source
+
+:::
+
+::: notes
+We choose Quarto because it streamlines our entire workflow and ensures we're doing modern, reliable data science. The biggest advantages are Reproducibility and Automation: Quarto integrates your code and narrative, guaranteeing that anyone can reproduce your results by simply rerunning the document, and it automatically updates your reports when the underlying data changes, saving you huge amounts of time. Plus, it offers excellent Flexibility—you can combine code from multiple languages and add complex figures and tables easily. Finally, Quarto provides Single-Source Publishing, which means you write your report once and can instantly generate professional HTML webpages, PDFs, and Word documents from that one file, eliminating the need for constant re-formatting. Shirley Han has a great YouTube video from the R NYC Conference on Quarto reports. She mentions that if you are writing a report repeatedly, so not just one time, where the structure stays the same but the data or numbers or figures change, then Quarto may be for you. Also, if you are already using a Quarto-supported language for data cleaning, creating graphs, etc., then it might be a good fit.
+:::
+
+# Getting started
+
+## Installation
+
+![](images/getting-started.png){width=80% fig-align="center"}
+
+::: aside
+[quarto.org/docs/get-started/](https://quarto.org/docs/get-started/)
+:::
+
+## Tools for authoring
+
+::: {layout-ncol="3" align="center"}
+
+![](images/positron-logo.png){width="160"}
+
+![](https://quarto.org/docs/get-started/images/rstudio-logo.png){width="160"}
+
+![](https://quarto.org/docs/get-started/images/vscode-logo.png){width="160"}
+
+![](https://quarto.org/docs/get-started/images/jupyter-logo.png){width="160"}
+
+![](https://quarto.org/docs/get-started/images/text-editor-logo.png){width="160"}
+
+:::
+
+```{.bash filename="Terminal"}
+quarto render
+```
+
+
+## Creating a new Quarto document {.smaller}
+
+- This file will have a `.qmd` extension
+
+![](images/open-doc.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+
+## Previewing a Quarto document
+
+Use the **Preview** button in Positron or VS Code to preview documents as you edit them.
+
+- Check off **Render on Save**  to automatically render whenever you save
+
+![](images/preview.png){.absolute left=600 height=20% style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+::: notes
+In RStudio, you can use the Render button to render the file, or take it through that process of converting to markdown, pandoc processing, etc. and preview the output with a single click. If you're familiar with R Markdown, it is where the knit button would show for those document. If you prefer to automatically render whenever you save, you can check the Render on Save option on the editor toolbar. The preview will update whenever you re-render the document. Side-by-side preview works for both HTML and PDF outputs.
+:::
+
+
+## Step 1: Build one state report
+
+:::: columns
+
+::: {.column}
+
+![](images/empty-doc.png){fig-align="center" width=60%}
+
+:::
+
+::: {.column .fragment}
+
+![](images/single-doc.png){fig-align="center" width=60%}
+
+:::
+
+::::
+
+## Anatomy of a Quarto document
+
+A `.qmd` file format with three components:
+
+1.  YAML: Metadata
+
+2.  Text: Markdown
+
+3.  Code: Python, R, Observable, and Julia
+
+. . .
+
+**Weave it all together**, and you have beautiful, powerful, and useful outputs!
+
+::: notes
+A Quarto document contains three types of content: a YAML header, code chunks, and markdown text.
+:::
+
+## Anatomy of a Quarto document
+
+**Metadata: YAML**
+
+````{.markdown filename="report.qmd"}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+````
+
+## Anatomy of a Quarto document
+
+**Metadata: YAML**
+
+:::: columns
+::: {.column}
+
+````{.markdown filename="report.qmd"}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+````
+
+:::
+
+::: {.column}
+* "Yet another markup language”
+* Metadata of your document
+* Demarcated by three dashes (`---`) on either end
+*  Uses key-value pairs in the format `key: value`
+:::
+
+::::
+
+::: notes
+Quarto documents usually start with an (optional) YAML header demarcated by three dashes on either end. The basic syntax of YAML uses key-value pairs in the format key: value. It controls the output of the document and contain metadata for your document. YAML fields commonly found in headers of documents include metadata like author, subtitle, date as well as customization options like theme, fontcolor, fig-width, etc.
+:::
+
+## Anatomy of a Quarto document
+
+**Text: Markdown**
+
+````{.markdown filename="report.qmd"}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+
+In this report, we present a detailed overview of
+polling places in various counties across the United States.
+````
+
+. . .
+
+* Markdown is a lightweight language for creating formatted text
+* Quarto is based on Pandoc and uses its variation of markdown as its underlying document syntax
+
+::: notes
+Markdown is a lightweight markup language for creating formatted text using a plain-text editor. Quarto uses markdown syntax for text.
+:::
+
+## Anatomy of a Quarto document
+
+**Text: Markdown**
+
++-----------------------------------+-------------------------------+
+| Markdown syntax                   | Output                        |
++===================================+===============================+
+|     *italics* and **bold**        | *italics* and **bold**        |
++-----------------------------------+-------------------------------+
+|     superscript^2^ / subscript~2~ | superscript^2^ / subscript~2~ |
++-----------------------------------+-------------------------------+
+|     ~~strikethrough~~             | ~~strikethrough~~             |
++-----------------------------------+-------------------------------+
+|     `verbatim code`               | `verbatim code`               |
++-----------------------------------+-------------------------------+
+
+## Anatomy of a Quarto document
+
+**Text: Markdown**
+
+```{=html}
+<div class="sourceCode">
+<pre class="sourceCode markdown">
+<code class="sourceCode markdown">
+**In this report**, we *present* a detailed overview of
+[polling places](https://www.vote.org/polling-place-locator/) in various
+counties across the `United States`.
+</code>
+</pre>
+</div>
+```
+
+Results in:
+
+**In this report**, we *present* a detailed overview of [polling places](https://www.vote.org/polling-place-locator/) in various counties across the `United States`.
+
+## Anatomy of a Quarto document
+
+**Code**
+
+````{.markdown filename="report.qmd" code-line-numbers=|8-19}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+
+**In this report**, we *present* a detailed overview of [polling places](https://www.vote.org/polling-place-locator/) in various counties across the `United States`.
+
+```{{python}}
+import polars as pl
+from plotnine import ggplot, aes, geom_point, theme_void
+
+alabama = polling_places.filter(pl.col("state") == "Alabama")
+
+(
+    ggplot(alabama, aes(x="longitude", y="latitude"))
+    + geom_point(alpha=0.4)
+    + theme_void()
+)
+```
+````
+
+## Anatomy of a Quarto document
+
+**Code**
+
+:::: columns
+::: {.column}
+
+````{.markdown filename="report.qmd" code-line-numbers=8-19}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+
+**In this report**, we *present* a detailed overview of [polling places](https://www.vote.org/polling-place-locator/) in various counties across the `United States`.
+
+```{{python}}
+import polars as pl
+from plotnine import ggplot, aes, geom_point, theme_void
+
+alabama = polling_places.filter(pl.col("state") == "Alabama")
+
+(
+    ggplot(alabama, aes(x="longitude", y="latitude"))
+    + geom_point(alpha=0.4)
+    + theme_void()
+)
+```
+````
+
+:::
+
+::: {.column}
+* Code chunks begin and end with three backticks (usually)
+* Code chunks are identified with a programming language in between `{}`
+:::
+
+::::
+
+::: notes
+Code chunks are identified with three backticks, the language in curly brackets, and can have optional chunk options identified by the hashpipe at the beginning of the line within the chunk.
+:::
+
+## Anatomy of a Quarto document
+
+**Code**
+
+![](images/code-render.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+## Anatomy of a Quarto document
+
+**Code** can include optional chunk options, in YAML style, identified by `#|` at the beginning of the line
+
++--------------+------------------------------------------------+
+| Option       | Description                                    |
++==============+================================================+
+| `eval`       | Evaluate the code chunk                        |
++--------------+------------------------------------------------+
+| `echo`       | Include the source code                        |
++--------------+------------------------------------------------+
+| `warning`    | Include warnings                               |
++--------------+------------------------------------------------+
+| `include`    | Include code and results                       |
++--------------+------------------------------------------------+
+
+Other options: <https://quarto.org/docs/computations/execution-options.html>
+
+## Anatomy of a Quarto document
+
+````{.markdown code-line-numbers=|9}
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+
+**In this report**, we *present* a detailed overview of [polling places](https://www.vote.org/polling-place-locator/) in various counties across the `United States`.
+
+```{{python}}
+#| echo: false
+#| warning: false
+import polars as pl
+from plotnine import ggplot, aes, geom_point, theme_void
+
+alabama = polling_places.filter(pl.col("state") == "Alabama")
+
+(
+    ggplot(alabama, aes(x="longitude", y="latitude"))
+    + geom_point(alpha=0.4)
+    + theme_void()
+)
+```
+````
+
+::: notes
+Code chunks can have optional chunk options identified by the hashpipe at the beginning of the line within the chunk.
+:::
+
+## Anatomy of a Quarto document
+
+**Code**
+
+![](images/code-options-render.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+## Continue adding to the report
+
+Write the section for one county:
+
+````{.markdown filename="report.qmd" code-line-numbers="|3,4,9"}
+```{{python}}
+county_data = polling_places.filter(
+    pl.col("state") == "Alabama",
+    pl.col("county_name") == "BALDWIN",
+)
+
+display(
+    Markdown(
+        "### BALDWIN COUNTY\n\n"
+        f"* Total Polling Places: {county_data.height}\n"
+        "* Example Locations:"
+    )
+)
+display(GT(county_data.head(6).select("name", "address.x")))
+```
+````
+
+## Continue adding to the report
+
+![](images/single-country-render.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+
+
+# Iterating your reports
+
+## Step 2: Loop over counties with `Markdown()`
+
+:::: columns
+
+::: {.column}
+
+![](images/single-doc.png){fig-align="center" width=60%}
+
+:::
+
+::: {.column .fragment}
+
+![](images/knit-child.png){fig-align="center" width=60%}
+
+:::
+
+::::
+
+## Notice how much we'd have to repeat for each report
+
+::: incremental
+- Manually creating tables for Alabama - 65 counties!
+- Manually creating tables for every county in every state - 1881 counties!
+:::
+
+. . .
+
+![](https://media.tenor.com/lJ8UqR3kA7oAAAAj/mushroom-scream.gif){fig-align="center"}
+
+## Let's automate the county tables with a loop and `Markdown()`
+
+::: incremental
+
+- Write the content for one county as Markdown, using an f-string
+- Loop over the counties and `display()` each piece with `Markdown()`
+- Quarto renders each output as if you had typed it into the document
+
+:::
+
+::: notes
+In Python, there is no knit_child(). Instead, we build the Markdown for each county in a loop. IPython's Markdown() wraps a string so that Jupyter (and therefore Quarto) treats the output as Markdown instead of plain text. display() lets us emit several outputs from a single cell, one per loop iteration.
+:::
+
+## Write the section for one county
+
+Original:
+
+````{.markdown filename="report.qmd" code-line-numbers="|3,4,9"}
+```{{python}}
+county_data = polling_places.filter(
+    pl.col("state") == "Alabama",
+    pl.col("county_name") == "BALDWIN",
+)
+
+display(
+    Markdown(
+        "### BALDWIN COUNTY\n\n"
+        f"* Total Polling Places: {county_data.height}\n"
+        "* Example Locations:"
+    )
+)
+display(GT(county_data.head(6).select("name", "address.x")))
+```
+````
+
+::: notes
+This section filters the polling_places data to a single state and county, writes a heading and a bullet with the count as Markdown, and then displays the first six locations as a table with Great Tables.
+:::
+
+## Loop over every county
+
+````{.markdown filename="report.qmd" code-line-numbers="|5-10|12|13-16|17-24"}
+```{{python}}
+from IPython.display import Markdown, display
+from great_tables import GT
+
+counties = (
+    polling_places
+    .filter(pl.col("state") == "Alabama")
+    .get_column("county_name")
+    .unique(maintain_order=True)
+)
+
+for county in counties:
+    county_data = polling_places.filter(
+        pl.col("state") == "Alabama",
+        pl.col("county_name") == county,
+    )
+    display(
+        Markdown(
+            f"### {county} COUNTY\n\n"
+            f"* Total Polling Places: {county_data.height}\n"
+            "* Example Locations:"
+        )
+    )
+    display(GT(county_data.head(6).select("name", "address.x")))
+```
+````
+
+::: notes
+This code block creates a customized section for every county in Alabama. It filters polling_places to Alabama and extracts the unique county names. The for loop then runs once per county: it filters the data to that county, uses an f-string to fill the county name into the Markdown heading and count, and displays the first six locations as a table. Each display() call adds another output, so the county sections are stitched together one after the other in the report.
+:::
+
+## Loop over every county
+
+![](images/multiple-counties-render.gif){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+
+
+## Step 3: Parameterize the state
+
+:::: columns
+
+::: {.column}
+
+![](images/example-report.png){fig-align="center" width=60%}
+
+:::
+
+::: {.column .fragment}
+
+![](images/parameters.png){fig-align="center" width=60%}
+
+:::
+
+::::
+
+## Notice how much we'd have to repeat for each report
+
+::: incremental
+- Manually creating documents for every state in the dataset - 39 states!
+:::
+
+. . .
+
+![](https://media.tenor.com/lJ8UqR3kA7oAAAAj/mushroom-scream.gif){fig-align="center"}
+
+## Let's automate the state reports using parameters
+
+::: incremental
+
+- Parameters refer to variables or values that you set in a tagged code cell
+- These parameters can be used to specifying values that are used throughout the document
+- Using parameters means that we can create copies of the same report for different values by just changing the parameter value
+
+:::
+
+## Let's automate the state reports using parameters
+
+![](images/params.jpg){fig-align="center"}
+
+::: footer
+[Parameterized Reporting with Quarto](https://jadeyryan.quarto.pub/rladies-abuja-quarto-params/materials.html) by Jadey Ryan
+:::
+
+## Add a parameters cell {.smaller}
+
+- Define the parameter as a variable in a code cell
+- Tag the cell with `parameters`
+
+````{.markdown code-line-numbers=|2}
+```{{python}}
+#| tags: [parameters]
+state = "Alabama"
+```
+````
+
+::: {.callout-note}
+With the `jupyter` engine (Python), parameters are a tagged cell. With the `knitr` engine (R), they go in the YAML under `params`.
+:::
+
+## Replace hard-coded variables with the parameter {.smaller}
+
+- Use the `state` variable anytime there's a hardcoded value
+- The title can't use inline code, so use a cell that outputs Markdown
+
+````{.markdown code-line-numbers=|2}
+```{{python}}
+Markdown(f"# Polling Places Report - {state}")
+```
+````
+
+## Replace hard-coded variables with the parameter {.smaller}
+
+Original:
+
+````{.markdown code-line-numbers=|2,5}
+```{{python}}
+alabama = polling_places.filter(pl.col("state") == "Alabama")
+
+(
+    ggplot(alabama, aes(x="longitude", y="latitude"))
+    + geom_point(alpha=0.4)
+    + theme_void()
+)
+```
+````
+
+## Replace hard-coded variables with the parameter {.smaller}
+
+Parameterized:
+
+````{.markdown code-line-numbers=2,5}
+```{{python}}
+state_data = polling_places.filter(pl.col("state") == state)
+
+(
+    ggplot(state_data, aes(x="longitude", y="latitude"))
+    + geom_point(alpha=0.4)
+    + theme_void()
+)
+```
+````
+
+. . .
+
+::: {.callout-note}
+This includes our county loop, too!
+:::
+
+## Edit the parameter to rerender the report for different states
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{.python code-line-numbers=|2}
+#| tags: [parameters]
+state = "Alabama"
+```
+:::
+
+::: {.column width="50%"}
+
+```{.python code-line-numbers=|2}
+#| tags: [parameters]
+state = "California"
+```
+
+:::
+::::
+
+## Render the parameterized document
+
+::: incremental
+
+1. Render or Preview button in Positron or VS Code
+2. Quarto CLI: `quarto render report-steps/step03.qmd -P state:California`
+
+:::
+
+## Render the parameterized document
+
+3. The `quarto` Python package (`pip install quarto`): `quarto.render()`
+
+```{.python filename="render.py" code-line-numbers="|1|3,6|4|5"}
+from quarto import render
+
+render(
+    input="report-steps/step03.qmd",
+    execute_params={"state": "California"},
+)
+```
+
+## Render the parameterized document
+
+:::: columns
+
+::: {.column}
+
+
+![](images/param-al.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+:::
+
+::: {.column}
+
+![](images/param-ca.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"}
+
+:::
+
+::::
+
+## Step 4: Render every state in a loop {background-image="images/example-report.png" background-size="100px" background-repeat="repeat"}
+
+## Render all 39 reports {.smaller}
+
+Option 1:
+
+::: incremental
+
+1. Change the `params` for each state
+2. Render the report
+3. Change the file name to match the parameter
+4. Repeat 39 times
+:::
+
+. . .
+
+![](https://media.tenor.com/lJ8UqR3kA7oAAAAj/mushroom-scream.gif){fig-align="center"}
+
+## Render all 39 reports
+
+Option 2:
+
+::: incremental
+
+1. Create a data frame with columns that match `quarto.render()`
+  - `output_file`: file name with extension
+  - `state`: the parameter value
+2. Loop over each row: `for row in df.iter_rows(named=True)`
+
+:::
+
+## Create the data frame to iterate over
+
+```{.python filename="_params_render.py" code-line-numbers="|1-2|4|6-10|11-17"}
+import polars as pl
+from quarto import render
+
+polling_places = pl.read_csv("data/geocoded_polling_places.csv")
+
+polling_places_reports = (
+    polling_places
+    .select("state")
+    .unique(maintain_order=True)
+    .head(5)
+    .with_columns(
+        output_file=(
+            pl.col("state").str.to_lowercase().str.replace_all(" ", "-")
+            + "-polling-places.html"
+        ),
+    )
+)
+```
+
+## Loop over each row
+
+```{.python filename="_params_render.py" code-line-numbers="|1|3|4|5"}
+for row in polling_places_reports.iter_rows(named=True):
+    render(
+        input="step04.qmd",
+        execute_params={"state": row["state"]},
+        output_file=row["output_file"],
+    )
+```
+
+And run:
+
+```{.bash filename="Terminal"}
+uv run python report-steps/_params_render.py
+```
+
+## Loop over each row
+
+:::: {.columns}
+
+::: {.column width="50%"}
+![](images/param-al.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;" width="50%"}
+:::
+
+::: {.column width="50%"}
+![](images/param-ar.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;" width="50%"}
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="50%"}
+![](images/param-ca.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;" width="50%"}
+:::
+
+::: {.column width="50%"}
+![](images/param-ct.png){fig-align="center" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3); border-radius: 5px;"width="50%"}
+:::
+
+::::
+
+# Styling your reports
+
+## Add a Bootswatch theme {.smaller}
+
+- Quarto includes 25 themes from the [Bootswatch](https://bootswatch.com/) project
+- In the YAML, add an included theme using `theme` under `html`
+
+{{< partial _report-yaml.md format="html" theme="united" lines="|8" >}}
+
+## Use extensions {.smaller}
+
+- Extensions are a powerful way to modify and extend Quarto
+- The [Quarto Extensions Gallery](https://m.canouil.dev/quarto-extensions/) has an extensive list of available extensions
+- For example, install and use the `sketchy quarto` extension
+
+{{< partial _report-yaml.md format="sketchy-html" lines="|6" >}}
+
+## Use custom themes {.smaller}
+
+- Add an `.css` or `.scss` (Syntactically Awesome Style Sheets) file to your project
+- Include it in the YAML to use in your report
+
+:::: {.columns}
+
+::: {.column width="50%"}
+{{< partial _report-yaml.md format="html" custom="true" lines="|8" >}}
+:::
+
+::: {.column width="50%"}
+
+```{.css}
+/*-- scss:defaults --*/
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz@9..144&family=Gilda+Display&display=swap');
+
+$font-family-sans-serif: "Fraunces", sans-serif;
+$presentation-heading-color: #446571;
+$code-block-font-size: 0.6em;
+$code-color: #5f5f5f;
+$presentation-h2-font-size: 1.4em;
+$link-color: #446571 !default;
+```
+
+:::
+::::
+
+## Use brand.yml {.smaller}
+
+- [brand.yml](https://posit-dev.github.io/brand-yml/) defines your brand's logo, colors, and fonts in one `_brand.yml` file
+- Quarto picks up `_brand.yml` from your project automatically, so every report shares the same look
+- Reuse the same file across Quarto, Shiny, and more
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+````{.yaml filename="_brand.yml"}
+color:
+  palette:
+    teal: "#447099"
+    orange: "#EE6331"
+  primary: teal
+  secondary: orange
+
+typography:
+  fonts:
+    - family: Fraunces
+      source: google
+  base: Fraunces
+  headings: Fraunces
+
+logo:
+  medium: images/posit-logo.png
+````
+
+:::
+
+::: {.column width="50%"}
+
+````{.yaml filename="report.qmd"}
+---
+title: "Polling Places Report - Alabama"
+format: html
+brand: _brand.yml
+---
+````
+
+:::
+::::
+
+::: notes
+brand.yml is a single YAML file that holds brand elements like logos, colors, and typography. Quarto finds a _brand.yml in the project directory automatically, and you can also point to one explicitly with the brand option. This means every report in the loop or parameterized run gets consistent styling without custom SCSS for each one.
+:::
+
+## Add a title banner {.smaller}
+
+- Include a formatted title block at the start of the report
+- Add to the YAML using `title-block-banner`
+
+{{< partial _report-yaml.md format="html" custom="true" banner="images/flag.jpg" lines="|9" >}}
+
+# Rendering other formats
+
+## Add other formats to the YAML {.smaller}
+
+- Quarto can render multiple formats from the same document
+- For example, add `pdf` to the YAML to render both HTML and PDF versions of the report
+
+{{< partial _report-yaml.md format="html" custom="true" pdf="true" banner="images/flag.jpg" lines="|9" >}}
+
+
+
+# Summary
+
+## In summary
+
+* You can automate chunks of your reports using a loop and `Markdown()`
+* You can automate the same report with different inputs using parameters
+* You can avoid a lot of headaches with Quarto
+
+## Thank you!
+
+I hope that you enjoyed automating reports using Quarto! I'd love to see what you create:
+
+<center>
+
+[{{< fa brands github >}} \@ivelasq](https://github.com/ivelasq)
+
+[{{< fa brands twitter >}} \@ivelasq3](https://twitter.com/ivelasq3)
+
+[{{< fa brands mastodon >}} \@ivelasq3](https://fosstodon.org/@ivelasq3)
+
+[{{< fa link >}} ivelasq.rbind.io](https://ivelasq.rbind.io)
+
+</center>
+
+Find the step templates in the GitHub Repo: `ivelasq/2026-12-08_pydata-global-2026-automating-quarto`

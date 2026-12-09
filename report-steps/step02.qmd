@@ -1,0 +1,62 @@
+---
+title: "Polling Places Report - Alabama"
+format: html
+---
+
+**In this report**, we *present* a detailed overview of [polling places](https://www.vote.org/polling-place-locator/) in various counties across the `United States`.
+
+```{python}
+#| echo: false
+import polars as pl
+import math
+from IPython.display import Markdown, display
+from great_tables import GT
+
+import geopandas as gpd
+from plotnine import ggplot, aes, coord_fixed, geom_map, geom_point, theme_void
+
+polling_places = pl.read_csv("../data/geocoded_polling_places.csv")
+states = gpd.read_file("../data/us-states.zip")
+
+alabama = (
+    polling_places.filter(pl.col("state") == "Alabama")
+    .with_columns(pl.col("longitude", "latitude").cast(pl.Float64, strict=False))
+    .drop_nulls(["longitude", "latitude"])
+)
+alabama_shape = states[states["NAME"] == "Alabama"]
+xmin, ymin, xmax, ymax = alabama_shape.total_bounds
+map_ratio = 1 / math.cos(math.radians((ymin + ymax) / 2))
+
+(
+    ggplot()
+    + geom_map(alabama_shape, fill="white", color="black")
+    + geom_point(alabama, aes(x="longitude", y="latitude"), alpha=0.4)
+    + coord_fixed(ratio=map_ratio)
+    + theme_void()
+)
+```
+
+
+```{python}
+#| echo: false
+counties = (
+    polling_places
+    .filter(pl.col("state") == "Alabama")
+    .get_column("county_name")
+    .unique(maintain_order=True)
+)
+
+for county in counties:
+    county_data = polling_places.filter(
+        pl.col("state") == "Alabama",
+        pl.col("county_name") == county,
+    )
+    display(
+        Markdown(
+            f"### {county} COUNTY\n\n"
+            f"* Total Polling Places: {county_data.height}\n"
+            "* Example Locations:"
+        )
+    )
+    display(GT(county_data.head(6).select("name", "address.x")))
+```

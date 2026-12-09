@@ -1,0 +1,119 @@
+---
+pagetitle: "Polling Places Report"
+jupyter: python3
+author: "Isabella Velásquez"
+date: today
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{python}
+#| tags: [parameters]
+state = "Alabama"
+```
+
+```{python}
+from IPython.display import Markdown, display
+
+Markdown(f"# Polling Places Report - {state}")
+```
+
+In this report, we present a detailed overview of polling places in various counties across the United States, providing information on the total number of polling places and showcasing example locations for each county on election day.[^1]
+
+[^1]: Data from <https://github.com/rfordatascience/tidytuesday>
+
+```{python}
+#| label: setup
+#| echo: false
+import polars as pl
+from great_tables import GT
+import math
+import yaml
+
+import geopandas as gpd
+from shapely.geometry import box
+from plotnine import aes, coord_fixed, geom_map, geom_point, ggplot, theme_void
+
+polling_places = pl.read_csv("../data/geocoded_polling_places.csv")
+states = gpd.read_file("../data/us-states.zip")
+state_shape = gpd.clip(
+    states[states["NAME"] == state],
+    box(-180, -90, 0, 90),
+)
+xmin, ymin, xmax, ymax = state_shape.total_bounds
+map_ratio = 1 / math.cos(math.radians((ymin + ymax) / 2))
+
+state_data = polling_places.filter(pl.col("state") == state)
+
+n_counties = state_data.get_column("county_name").n_unique()
+n_polling_places = state_data.height
+election_days = ", ".join(
+    state_data.get_column("election_date").unique().sort().cast(pl.String)
+)
+```
+
+## `{python} state`
+
+### Overview
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+* Total number of counties: **`{python} n_counties`**
+* Total number of polling places: **`{python} n_polling_places`**
+* Election Day: **`{python} election_days`**
+
+:::
+
+::: {.column width="50%"}
+
+```{python}
+#| label: fig-statemap
+#| fig-cap: "Polling locations in the state"
+state_points = (
+    state_data.with_columns(
+        pl.col("longitude", "latitude").cast(pl.Float64, strict=False)
+    )
+    .drop_nulls(["longitude", "latitude"])
+    .filter(pl.col("longitude") < 0)
+)
+
+(
+    ggplot()
+    + geom_map(state_shape, fill="white", color="black")
+    + geom_point(state_points, aes(x="longitude", y="latitude"), alpha=0.4)
+    + coord_fixed(ratio=map_ratio)
+    + theme_void()
+)
+```
+
+:::
+::::
+
+### POLLING PLACES BY COUNTY
+
+See polling place locations in @fig-statemap.
+
+```{python}
+counties = state_data.get_column("county_name").unique(maintain_order=True)
+
+for county in counties:
+    county_data = polling_places.filter(
+        pl.col("state") == state,
+        pl.col("county_name") == county,
+    )
+    display(
+        Markdown(
+            f"### {county} COUNTY\n\n"
+            f"* Total Polling Places: {county_data.height}\n"
+            "* Example Locations:"
+        )
+    )
+    display(GT(county_data.head(6).select("name", "address.x")))
+```
